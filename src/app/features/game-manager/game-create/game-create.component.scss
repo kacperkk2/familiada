@@ -167,6 +167,12 @@
   gap: 8px;
 }
 
+.answer-move {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
 .answer-input {
   flex: 1;
   background: var(--color-surface-alt);
@@ -200,6 +206,10 @@
   padding: 5px 10px;
   text-align: right;
   transition: border-color 0.15s ease;
+
+  &::placeholder {
+    color: var(--color-text-muted);
+  }
 
   &:focus {
     border-color: #666;

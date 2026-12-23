@@ -43,7 +43,6 @@ export class GameCreateComponent implements OnInit {
     if (this.editId) {
       this.store.select(selectGameById(this.editId)).pipe(take(1)).subscribe(game => {
         if (game) {
-          this._cachedGame = game;
           this.editGameName = game.name;
           this.fillForm(game);
         }
@@ -55,9 +54,11 @@ export class GameCreateComponent implements OnInit {
     this.form.setControl('name', this.fb.control(game.name, Validators.required));
     this.form.setControl('rounds', this.fb.array(
       game.rounds.map(round => this.fb.group({
+        id: [round.id],
         question: [round.question, Validators.required],
         answers: this.fb.array(
           round.answers.map(a => this.fb.group({
+            id: [a.id],
             text: [a.text, Validators.required],
             points: [a.points, [Validators.required, Validators.min(0)]],
           }))
@@ -68,6 +69,7 @@ export class GameCreateComponent implements OnInit {
 
   private createRound(): FormGroup {
     return this.fb.group({
+      id: [crypto.randomUUID()],
       question: ['', Validators.required],
       answers: this.fb.array([this.createAnswer()]),
     });
@@ -75,8 +77,9 @@ export class GameCreateComponent implements OnInit {
 
   private createAnswer(): FormGroup {
     return this.fb.group({
+      id: [crypto.randomUUID()],
       text: ['', Validators.required],
-      points: [0, [Validators.required, Validators.min(0)]],
+      points: [null as number | null, [Validators.required, Validators.min(0)]],
     });
   }
 
@@ -102,6 +105,15 @@ export class GameCreateComponent implements OnInit {
     this.getAnswers(roundIndex).push(this.createAnswer());
   }
 
+  moveAnswer(roundIndex: number, answerIndex: number, direction: -1 | 1): void {
+    const answers = this.getAnswers(roundIndex);
+    const target = answerIndex + direction;
+    if (target < 0 || target >= answers.length) return;
+    const answer = answers.at(answerIndex);
+    answers.removeAt(answerIndex);
+    answers.insert(target, answer);
+  }
+
   removeAnswer(roundIndex: number, answerIndex: number): void {
     const answers = this.getAnswers(roundIndex);
     if (answers.length > 1) {
@@ -116,15 +128,11 @@ export class GameCreateComponent implements OnInit {
     const game: Game = {
       id: this.editId ?? crypto.randomUUID(),
       name: value.name,
-      rounds: value.rounds.map((r: { question: string; answers: { text: string; points: number }[] }, ri: number) => ({
-        id: this.editId
-          ? (this.getCurrentRoundId(ri) ?? crypto.randomUUID())
-          : crypto.randomUUID(),
+      rounds: value.rounds.map((r: { id: string; question: string; answers: { id: string; text: string; points: number }[] }) => ({
+        id: r.id,
         question: r.question,
-        answers: r.answers.map((a: { text: string; points: number }, ai: number) => ({
-          id: this.editId
-            ? (this.getCurrentAnswerId(ri, ai) ?? crypto.randomUUID())
-            : crypto.randomUUID(),
+        answers: r.answers.map(a => ({
+          id: a.id,
           text: a.text,
           points: Number(a.points),
         } satisfies Answer)),
@@ -133,15 +141,5 @@ export class GameCreateComponent implements OnInit {
 
     this.store.dispatch(this.editId ? updateGame({ game }) : addGame({ game }));
     this.router.navigate(['/games', game.id]);
-  }
-
-  private _cachedGame: Game | undefined;
-
-  private getCurrentRoundId(ri: number): string | undefined {
-    return this._cachedGame?.rounds[ri]?.id;
-  }
-
-  private getCurrentAnswerId(ri: number, ai: number): string | undefined {
-    return this._cachedGame?.rounds[ri]?.answers[ai]?.id;
   }
 }
