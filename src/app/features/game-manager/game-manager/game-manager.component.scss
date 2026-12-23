@@ -104,8 +104,17 @@
   opacity: 0;
   transition: all 0.12s ease;
 
-  &:hover {
+  &:hover,
+  &:focus-visible {
     color: var(--color-danger);
+    opacity: 1;
+  }
+
+  // Urządzenia dotykowe nie mają hovera — przycisk zawsze widoczny
+  @media (hover: none) {
+    opacity: 1;
+    color: var(--color-danger);
+    padding: 10px 14px;
   }
 }
 

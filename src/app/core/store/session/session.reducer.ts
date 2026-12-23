@@ -3,7 +3,7 @@ import { GameSessionState, initialSessionState } from './session.state';
 import {
   startRound, revealQuestion, hideQuestion, revealAnswer, hideAnswer,
   sessionStateReceived, setTeamName, addPenaltyPoint, removePenaltyPoint,
-  awardPoolToTeam, setTeamScore,
+  awardPoolToTeam, setTeamScore, enterGame,
 } from './session.actions';
 
 export const sessionReducer = createReducer(
@@ -14,6 +14,15 @@ export const sessionReducer = createReducer(
     currentRoundIndex: roundIndex,
     teamNames: state.teamNames,
     teamScores: state.teamScores,
+  })),
+  on(enterGame, (state, { gameId }) => ({
+    ...state,
+    gameId,
+    // inna gra niż w zapisanej sesji — runda z poprzedniej gry nie ma tu sensu
+    currentRoundIndex: state.gameId === gameId ? state.currentRoundIndex : 0,
+    revealedQuestion: false,
+    revealedAnswers: [],
+    roundPool: 0,
   })),
   on(revealQuestion, state => ({ ...state, revealedQuestion: true })),
   on(hideQuestion, state => ({ ...state, revealedQuestion: false })),

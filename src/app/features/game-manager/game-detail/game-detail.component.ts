@@ -5,6 +5,7 @@ import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { Game } from '../../../core/models/game.model';
 import { selectGameById } from '../../../core/store/games/games.selectors';
+import { enterGame } from '../../../core/store/session/session.actions';
 import { GameCodecService } from '../../../core/services/game-codec.service';
 import { UrlShortenerService } from '../../../core/services/url-shortener.service';
 import { BreadcrumbComponent } from '../../../shared/breadcrumb/breadcrumb.component';
@@ -30,6 +31,11 @@ export class GameDetailComponent implements OnInit {
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id')!;
     this.game$ = this.store.select(selectGameById(id));
+  }
+
+  /** Wejście w grę z menu — zakrywa pytanie i odpowiedzi (odświeżenie panelu ich nie zakrywa). */
+  onPlay(gameId: string): void {
+    this.store.dispatch(enterGame({ gameId }));
   }
 
   async exportGame(game: Game): Promise<void> {

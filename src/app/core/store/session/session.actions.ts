@@ -47,3 +47,9 @@ export const removePenaltyPoint = createAction(
   '[Session] Remove Penalty Point',
   props<{ teamIndex: 0 | 1 }>()
 );
+
+/** Wejście prowadzącego w grę — zakrywa pytanie i wszystkie odpowiedzi. */
+export const enterGame = createAction(
+  '[Session] Enter Game',
+  props<{ gameId: string }>()
+);

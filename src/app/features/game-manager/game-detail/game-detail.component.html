@@ -21,7 +21,7 @@
            : copiedState === 'error'   ? 'Błąd kopiowania'
            : 'Eksportuj' }}
         </button>
-        <a [routerLink]="['/admin/play', game.id]" class="btn-play">Graj</a>
+        <a [routerLink]="['/admin/play', game.id]" (click)="onPlay(game.id)" class="btn-play">Graj</a>
       </div>
     </div>
 

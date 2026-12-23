@@ -90,6 +90,7 @@ interface GameSessionState {
 
 | Akcja | Props |
 |---|---|
+| `enterGame` | `gameId` — klik „Graj” w szczegółach gry, zakrywa pytanie i odpowiedzi (nie przy odświeżeniu) |
 | `startRound` | `gameId, roundIndex` |
 | `revealQuestion` | — |
 | `revealAnswer` | `answerId, points` |

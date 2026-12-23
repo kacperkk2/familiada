@@ -16,7 +16,7 @@
             <span class="game-title">{{ game.name }}</span>
             <span class="game-subtitle">{{ game.rounds.length }} rund(y)</span>
           </a>
-          <button class="btn-item-delete" (click)="deleteGame(game.id)">Usuń</button>
+          <button type="button" class="btn-item-delete" (click)="deleteGame(game)" [attr.aria-label]="'Usuń grę ' + game.name">Usuń</button>
         </li>
       </ul>
     </div>

@@ -1,0 +1,10 @@
+<h2 class="confirm-title">{{ data.title }}</h2>
+<p class="confirm-message">{{ data.message }}</p>
+<div class="confirm-actions">
+  <button type="button" class="confirm-btn confirm-btn-cancel" (click)="close(false)" cdkFocusInitial>
+    {{ data.cancelLabel ?? 'Anuluj' }}
+  </button>
+  <button type="button" class="confirm-btn confirm-btn-danger" (click)="close(true)">
+    {{ data.confirmLabel ?? 'Usuń' }}
+  </button>
+</div>
