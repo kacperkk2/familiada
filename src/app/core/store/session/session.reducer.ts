@@ -3,7 +3,7 @@ import { GameSessionState, initialSessionState } from './session.state';
 import {
   startRound, revealQuestion, hideQuestion, revealAnswer, hideAnswer,
   sessionStateReceived, setTeamName, addPenaltyPoint, removePenaltyPoint,
-  awardPoolToTeam, setTeamScore, enterGame,
+  awardPoolToTeam, setTeamScore, enterGame, playSound,
 } from './session.actions';
 
 export const sessionReducer = createReducer(
@@ -14,6 +14,8 @@ export const sessionReducer = createReducer(
     currentRoundIndex: roundIndex,
     teamNames: state.teamNames,
     teamScores: state.teamScores,
+    // seq musi rosnąć dalej, inaczej widok graczy pominie kolejny dźwięk
+    soundCue: state.soundCue,
   })),
   on(enterGame, (state, { gameId }) => ({
     ...state,
@@ -23,6 +25,10 @@ export const sessionReducer = createReducer(
     revealedQuestion: false,
     revealedAnswers: [],
     roundPool: 0,
+  })),
+  on(playSound, (state, { sound, at }) => ({
+    ...state,
+    soundCue: { sound, seq: (state.soundCue?.seq ?? 0) + 1, at },
   })),
   on(revealQuestion, state => ({ ...state, revealedQuestion: true })),
   on(hideQuestion, state => ({ ...state, revealedQuestion: false })),

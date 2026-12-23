@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { QuestionBoardComponent } from './question-board/question-board.component';
 import { AnswersBoardComponent } from './answers-board/answers-board.component';
@@ -6,7 +7,7 @@ import { TeamsSummaryComponent } from './teams-summary/teams-summary.component';
 import { PenaltyColumnComponent } from './penalty-column/penalty-column.component';
 import { ActivatedRoute } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable, combineLatest, firstValueFrom } from 'rxjs';
 import { map, startWith } from 'rxjs/operators';
 import { sessionStateReceived } from '../../../core/store/session/session.actions';
 import {
@@ -18,10 +19,17 @@ import {
   selectPenaltyPoints,
   selectTeamScores,
   selectRoundPool,
+  selectSoundCue,
 } from '../../../core/store/session/session.selectors';
 import { selectGameById } from '../../../core/store/games/games.selectors';
+import { gameReceivedFromSync } from '../../../core/store/games/games.actions';
+import { RoomSyncService } from '../../../core/services/room-sync.service';
 import { CrossTabSyncService } from '../../../core/services/cross-tab-sync.service';
+import { SoundService } from '../../../core/services/sound.service';
 import { Game, Round } from '../../../core/models/game.model';
+
+/** Starsze sygnały dźwiękowe pomijamy (wejście w trakcie gry, odświeżenie). */
+const SOUND_MAX_AGE_MS = 10_000;
 
 @Component({
   selector: 'app-audience-game-play',
@@ -30,7 +38,7 @@ import { Game, Round } from '../../../core/models/game.model';
   templateUrl: './audience-game-play.component.html',
   styleUrl: './audience-game-play.component.scss',
 })
-export class AudienceGamePlayComponent implements OnInit {
+export class AudienceGamePlayComponent implements OnInit, OnDestroy {
   game$!: Observable<Game | undefined>;
   revealedQuestion$!: Observable<boolean>;
   revealedAnswers$!: Observable<string[]>;
@@ -43,6 +51,9 @@ export class AudienceGamePlayComponent implements OnInit {
   roundPool$!: Observable<number>;
 
   zoom = 1;
+  private roomCode: string | null = null;
+  private destroyRef = inject(DestroyRef);
+  private lastSoundSeq = 0;
 
   increaseZoom(): void { this.zoom = Math.min(+(this.zoom + 0.1).toFixed(1), 3); }
   decreaseZoom(): void { this.zoom = Math.max(+(this.zoom - 0.1).toFixed(1), 0.1); }
@@ -50,7 +61,9 @@ export class AudienceGamePlayComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private store: Store,
-    private crossTabSync: CrossTabSyncService
+    private crossTabSync: CrossTabSyncService,
+    private roomSync: RoomSyncService,
+    public sound: SoundService
   ) {}
 
   ngOnInit(): void {
@@ -68,6 +81,22 @@ export class AudienceGamePlayComponent implements OnInit {
       map(([game, index]) => game?.rounds[index] ?? null)
     );
 
+    this.store.select(selectSoundCue)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(cue => {
+        if (!cue || cue.seq === this.lastSoundSeq) return;
+        this.lastSoundSeq = cue.seq;
+        // świeży sygnał — po wejściu/odświeżeniu nie odgrywamy starych dźwięków
+        if (Date.now() - cue.at < SOUND_MAX_AGE_MS) this.sound.play(cue.sound);
+      });
+
+    // Tryb online — stan sesji przychodzi z pokoju Firebase
+    this.roomCode = this.route.snapshot.queryParamMap.get('room')?.toUpperCase() || null;
+    if (this.roomCode) {
+      this.joinRoom(this.roomCode);
+      return;
+    }
+
     // Restore persisted session if store has no active game (fallback)
     this.store.select(selectGameId).subscribe(id => {
       if (!id) {
@@ -77,5 +106,17 @@ export class AudienceGamePlayComponent implements OnInit {
         }
       }
     }).unsubscribe();
+  }
+
+  ngOnDestroy(): void {
+    if (this.roomCode) this.roomSync.leave();
+  }
+
+  private async joinRoom(code: string): Promise<void> {
+    this.roomSync.join(code);
+    // widok TV na innym urządzeniu nie ma gry w localStorage
+    if (await firstValueFrom(this.game$)) return;
+    const game = await this.roomSync.loadGame(code).catch(() => null);
+    if (game) this.store.dispatch(gameReceivedFromSync({ game }));
   }
 }

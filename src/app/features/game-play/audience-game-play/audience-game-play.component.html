@@ -35,3 +35,8 @@
     </div>
   </ng-template>
 </div>
+
+<!-- przeglądarka gra dźwięk dopiero po kliknięciu na stronie -->
+<button class="btn-small sound-unlock" *ngIf="!sound.unlocked" (click)="sound.unlock()">
+  <span class="material-icons">volume_off</span> Włącz dźwięk
+</button>

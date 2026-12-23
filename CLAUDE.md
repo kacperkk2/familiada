@@ -49,7 +49,9 @@ src/
     ├── app.config.ts         # provideStore, provideEffects, metaReducers
     ├── core/
     │   ├── models/game.model.ts     # Game, Round, Answer
+    │   ├── firebase.config.ts
     │   ├── services/cross-tab-sync.service.ts
+    │   ├── services/room-sync.service.ts
     │   └── store/
     │       ├── app.state.ts / app.reducer.ts
     │       ├── local-storage.meta-reducer.ts
@@ -81,6 +83,7 @@ interface GameSessionState {
   penaltyPoints: [number, number];   // 0–3 na drużynę
   teamScores: [number, number];
   roundPool: number;                 // suma punktów z tej rundy
+  soundCue: { sound: SoundName; seq: number; at: number } | null; // sygnał dźwięku dla widoku graczy
 }
 ```
 
@@ -99,6 +102,7 @@ interface GameSessionState {
 | `setTeamName` | `teamIndex, name` |
 | `addPenaltyPoint` | `teamIndex` |
 | `removePenaltyPoint` | `teamIndex` |
+| `playSound` | `sound` (+ `at` = `Date.now()` w kreatorze) — zwiększa `soundCue.seq` |
 | `sessionStateReceived` | `state: GameSessionState` |
 
 ### Games (NgRx Entity)
@@ -113,6 +117,16 @@ interface GameSessionState {
 - **localStorage** `familiada_session` — persystencja sesji
 
 `localStorageMetaReducer` persystuje cały `AppState` pod kluczem `familiada_state`.
+
+### Tryb online (sterowanie z telefonu) — Firebase Realtime Database
+
+- Włączany parametrem `?room=KOD` w `/admin/play/:id` i `/play/:id`; bez niego działa tylko tryb offline (karty jednej przeglądarki).
+- „Graj online” w `GameDetailComponent` → `RoomSyncService.createRoom()` → panel prowadzącego **na tym samym urządzeniu** (host, np. telefon) z kartą pokoju: QR + link (skracany przez is.gd) + kod do **widoku graczy** `/play/:id?room=KOD` (`shared/room-invite`, biblioteka `qrcode`). Kto wejdzie w link, jest obserwatorem.
+- `RoomSyncService` (`core/services/room-sync.service.ts`): `createRoom`, `join`/`leave`, `loadGame`, `publishState`, `stateChanges$`. SDK ładowane dynamicznie (`import('firebase/database')`), tryb offline go nie pobiera.
+- `SessionEffects` publikuje do obu kanałów (offline + pokój) i łączy (`merge`) oba źródła w `sessionStateReceived`.
+- Struktura bazy: `rooms/{kod}/game`, `rooms/{kod}/session`, `rooms/{kod}/createdAt`. Firebase nie zapisuje pustych tablic ani `undefined` — normalizacja w serwisie.
+- Urządzenie bez gry w localStorage (telefon, TV) pobiera ją z pokoju i zapisuje akcją `gameReceivedFromSync`.
+- Konfiguracja: `core/firebase.config.ts` (klucze publiczne; dostęp chronią reguły bazy).
 
 ## Style — konwencje
 
@@ -150,12 +164,13 @@ interface GameSessionState {
 ## AdminGamePlayComponent — specyfika
 
 - `swapped: boolean` — wizualna zamiana drużyn (zmienia `displayedIndices`)
-- Dispatche: wszystkie akcje sesji
+- Dispatche: wszystkie akcje sesji; dźwięki tylko jako `playSound` (sam nic nie odtwarza), przełącznik „Dźwięk” wycisza wysyłanie
 - Selektory: `game$`, `currentRound$`, `revealedQuestion$`, `revealedAnswers$`, `teamNames$`, `penaltyPoints$`, `teamScores$`, `roundPool$`
 
 ## AudienceGamePlayComponent — specyfika
 
 - Tylko odczyt (zero dispatchów)
+- Odtwarza dźwięki z `soundCue` przez `SoundService` (Web Audio); pomija sygnały starsze niż 10 s. Przycisk „Włącz dźwięk” odblokowuje AudioContext (wymóg przeglądarki)
 - Pytanie ukryte do `revealedQuestion === true`
 - Nieodsłonięte odpowiedzi wyświetlane jako `▬▬▬▬▬▬`
 - `getPenaltyArray(count)` — helper do renderowania znaków X

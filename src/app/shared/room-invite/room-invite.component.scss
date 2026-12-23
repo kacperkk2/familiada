@@ -1,0 +1,33 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.qr {
+  width: var(--room-qr-size, 200px);
+  height: var(--room-qr-size, 200px);
+  border-radius: var(--border-radius);
+}
+
+.link-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.link {
+  color: var(--color-accent);
+  word-break: break-all;
+}
+
+.code {
+  margin: 0;
+  color: var(--color-text-muted);
+
+  strong {
+    color: var(--color-accent);
+    letter-spacing: 3px;
+  }
+}

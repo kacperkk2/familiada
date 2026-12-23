@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { GameSessionState } from './session.state';
+import { GameSessionState, SoundName } from './session.state';
 
 export const startRound = createAction(
   '[Session] Start Round',
@@ -52,4 +52,10 @@ export const removePenaltyPoint = createAction(
 export const enterGame = createAction(
   '[Session] Enter Game',
   props<{ gameId: string }>()
+);
+
+/** Prowadzący odtwarza dźwięk — gra go widok graczy. */
+export const playSound = createAction(
+  '[Session] Play Sound',
+  (sound: SoundName) => ({ sound, at: Date.now() })
 );

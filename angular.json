@@ -49,7 +49,8 @@
                   "maximumError": "8kb"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "allowedCommonJsDependencies": ["qrcode", "dijkstrajs"]
             },
             "development": {
               "optimization": false,

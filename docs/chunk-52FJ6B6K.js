@@ -1,1 +1,0 @@
-import{G as t,H as s}from"./chunk-ARDCDDYP.js";var o=s("session"),r=t(o,e=>e.revealedQuestion),c=t(o,e=>e.revealedAnswers),l=t(o,e=>e.currentRoundIndex),a=t(o,e=>e.gameId),d=t(o,e=>e.teamNames),p=t(o,e=>e.penaltyPoints),x=t(o,e=>e.teamScores),m=t(o,e=>e.roundPool??0);export{o as a,r as b,c,l as d,a as e,d as f,p as g,x as h,m as i};

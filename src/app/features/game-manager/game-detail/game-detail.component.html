@@ -21,6 +21,16 @@
            : copiedState === 'error'   ? 'Błąd kopiowania'
            : 'Eksportuj' }}
         </button>
+        <button
+          class="btn-small"
+          (click)="onPlayOnline(game)"
+          [disabled]="onlineState === 'creating'"
+          title="Utwórz pokój online — prowadzisz z tego urządzenia, widzowie wchodzą z linku"
+        >
+          {{ onlineState === 'creating' ? 'Tworzę pokój…'
+           : onlineState === 'error'    ? 'Błąd połączenia'
+           : 'Graj online' }}
+        </button>
         <a [routerLink]="['/admin/play', game.id]" (click)="onPlay(game.id)" class="btn-play">Graj</a>
       </div>
     </div>

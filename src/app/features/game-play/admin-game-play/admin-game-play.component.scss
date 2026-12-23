@@ -283,3 +283,40 @@
   transition: color 0.3s ease;
   &--active { color: var(--color-accent); }
 }
+
+.room-card {
+  margin-bottom: var(--spacing-md);
+  font-size: 1rem;
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    cursor: pointer;
+    color: var(--color-text);
+    .material-icons { font-size: 1.1rem; color: var(--color-accent); }
+  }
+}
+
+.room-code {
+  color: var(--color-accent);
+  letter-spacing: 2px;
+}
+
+.room-hint {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.room-invite {
+  align-items: flex-start;
+  margin-top: var(--spacing-sm);
+}
+
+.room-status {
+  margin: var(--spacing-sm) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+
+  &--error { color: var(--color-danger); }
+}

@@ -1,3 +1,15 @@
+export type SoundName = 'intro' | 'round' | 'correct' | 'wrong';
+
+/**
+ * Sygnał „zagraj dźwięk” dla widoku graczy; `seq` rośnie przy każdym odtworzeniu,
+ * `at` (ms) pozwala nie odgrywać starych dźwięków po wejściu/odświeżeniu widoku.
+ */
+export interface SoundCue {
+  sound: SoundName;
+  seq: number;
+  at: number;
+}
+
 export interface GameSessionState {
   gameId: string;
   currentRoundIndex: number;
@@ -7,6 +19,7 @@ export interface GameSessionState {
   penaltyPoints: [number, number];
   teamScores: [number, number];
   roundPool: number;
+  soundCue: SoundCue | null;
 }
 
 export const initialSessionState: GameSessionState = {
@@ -18,4 +31,5 @@ export const initialSessionState: GameSessionState = {
   penaltyPoints: [0, 0],
   teamScores: [0, 0],
   roundPool: 0,
+  soundCue: null,
 };

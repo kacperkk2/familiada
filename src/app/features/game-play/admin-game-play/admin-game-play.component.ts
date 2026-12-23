@@ -1,15 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BreadcrumbComponent } from '../../../shared/breadcrumb/breadcrumb.component';
 import { Store } from '@ngrx/store';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable, combineLatest, firstValueFrom } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
   startRound, revealQuestion, hideQuestion, revealAnswer, hideAnswer,
   setTeamName, addPenaltyPoint, removePenaltyPoint,
-  awardPoolToTeam, setTeamScore,
+  awardPoolToTeam, setTeamScore, playSound,
 } from '../../../core/store/session/session.actions';
 import {
   selectRevealedQuestion,
@@ -21,16 +21,20 @@ import {
   selectRoundPool,
 } from '../../../core/store/session/session.selectors';
 import { selectGameById } from '../../../core/store/games/games.selectors';
+import { gameReceivedFromSync } from '../../../core/store/games/games.actions';
+import { RoomSyncService } from '../../../core/services/room-sync.service';
+import { RoomInviteComponent } from '../../../shared/room-invite/room-invite.component';
 import { Game, Round } from '../../../core/models/game.model';
+import { SoundName } from '../../../core/store/session/session.state';
 
 @Component({
   selector: 'app-admin-game-play',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, BreadcrumbComponent],
+  imports: [CommonModule, FormsModule, RouterLink, BreadcrumbComponent, RoomInviteComponent],
   templateUrl: './admin-game-play.component.html',
   styleUrl: './admin-game-play.component.scss',
 })
-export class AdminGamePlayComponent implements OnInit {
+export class AdminGamePlayComponent implements OnInit, OnDestroy {
   gameId = '';
 
   game$!: Observable<Game | undefined>;
@@ -43,6 +47,10 @@ export class AdminGamePlayComponent implements OnInit {
   teamScores$!: Observable<[number, number]>;
   roundPool$!: Observable<number>;
 
+  /** Kod pokoju online (`?room=`); null = tryb offline (karty jednej przeglądarki). */
+  roomCode: string | null = null;
+  roomStatus: 'ok' | 'loading' | 'not-found' | 'error' = 'ok';
+
   swapped = false;
   zoom = 1;
   soundEnabled = true;
@@ -54,16 +62,10 @@ export class AdminGamePlayComponent implements OnInit {
     this.soundEnabled = !this.soundEnabled;
   }
 
-  private playSound(path: string, gain = 1): void {
+  /** Dźwięk gra widok graczy (TV) — tu wysyłamy tylko sygnał w stanie sesji. */
+  private playSound(sound: SoundName): void {
     if (this.soundEnabled) {
-      const audio = new Audio(path);
-      const ctx = new AudioContext();
-      const source = ctx.createMediaElementSource(audio);
-      const gainNode = ctx.createGain();
-      gainNode.gain.value = gain;
-      source.connect(gainNode);
-      gainNode.connect(ctx.destination);
-      audio.play();
+      this.store.dispatch(playSound(sound));
     }
   }
 
@@ -75,7 +77,11 @@ export class AdminGamePlayComponent implements OnInit {
     this.swapped = !this.swapped;
   }
 
-  constructor(private route: ActivatedRoute, private store: Store) {}
+  constructor(
+    private route: ActivatedRoute,
+    private store: Store,
+    private roomSync: RoomSyncService
+  ) {}
 
   ngOnInit(): void {
     this.gameId = this.route.snapshot.paramMap.get('id') ?? '';
@@ -90,15 +96,52 @@ export class AdminGamePlayComponent implements OnInit {
     this.penaltyPoints$ = this.store.select(selectPenaltyPoints);
     this.teamScores$ = this.store.select(selectTeamScores);
     this.roundPool$ = this.store.select(selectRoundPool);
+
+    this.roomCode = this.route.snapshot.queryParamMap.get('room')?.toUpperCase() || null;
+    if (this.roomCode) this.joinRoom(this.roomCode);
+  }
+
+  ngOnDestroy(): void {
+    if (this.roomCode) this.roomSync.leave();
+  }
+
+  /** Link do widoku graczy — w trybie online z kodem pokoju. */
+  get audienceUrl(): string {
+    return this.appUrl(`play/${this.gameId}`);
+  }
+
+  private appUrl(path: string): string {
+    const url = new URL(path, document.baseURI);
+    if (this.roomCode) url.searchParams.set('room', this.roomCode);
+    return url.toString();
+  }
+
+  private async joinRoom(code: string): Promise<void> {
+    this.roomSync.join(code);
+
+    // telefon nie ma gry w localStorage — pobieramy ją z pokoju
+    if (await firstValueFrom(this.game$)) return;
+    this.roomStatus = 'loading';
+    try {
+      const game = await this.roomSync.loadGame(code);
+      if (game) {
+        this.store.dispatch(gameReceivedFromSync({ game }));
+        this.roomStatus = 'ok';
+      } else {
+        this.roomStatus = 'not-found';
+      }
+    } catch {
+      this.roomStatus = 'error';
+    }
   }
 
   onPlayIntro(): void {
-    this.playSound('assets/sounds/intro.mp3', 3.0);
+    this.playSound('intro');
   }
 
   onStartRound(index: number): void {
-    this.playSound('assets/sounds/round.mp3', 0.4);
     this.store.dispatch(startRound({ gameId: this.gameId, roundIndex: index }));
+    this.playSound('round');
   }
 
   onToggleQuestion(isRevealed: boolean): void {
@@ -106,10 +149,10 @@ export class AdminGamePlayComponent implements OnInit {
   }
 
   onToggleAnswer(answerId: string, points: number, isRevealed: boolean): void {
-    if (!isRevealed) {
-      this.playSound('assets/sounds/correct.mp3', 1.2);
-    }
     this.store.dispatch(isRevealed ? hideAnswer({ answerId, points }) : revealAnswer({ answerId, points }));
+    if (!isRevealed) {
+      this.playSound('correct');
+    }
   }
 
   onSetTeamName(teamIndex: 0 | 1, name: string): void {
@@ -117,8 +160,8 @@ export class AdminGamePlayComponent implements OnInit {
   }
 
   onAddPenalty(teamIndex: 0 | 1): void {
-    this.playSound('assets/sounds/wrong.mp3');
     this.store.dispatch(addPenaltyPoint({ teamIndex }));
+    this.playSound('wrong');
   }
 
   onRemovePenalty(teamIndex: 0 | 1): void {

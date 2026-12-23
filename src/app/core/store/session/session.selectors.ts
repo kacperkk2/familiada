@@ -11,3 +11,4 @@ export const selectTeamNames = createSelector(selectSessionState, s => s.teamNam
 export const selectPenaltyPoints = createSelector(selectSessionState, s => s.penaltyPoints);
 export const selectTeamScores = createSelector(selectSessionState, s => s.teamScores);
 export const selectRoundPool = createSelector(selectSessionState, s => s.roundPool ?? 0);
+export const selectSoundCue = createSelector(selectSessionState, s => s.soundCue ?? null);

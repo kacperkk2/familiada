@@ -9,8 +9,22 @@
       <h1 class="admin-title">{{ (game$ | async)?.name }}</h1>
     </div>
     <div class="header-actions">
-      <a href="/familiada/play/{{ gameId }}" target="_blank" class="btn-small">Widok graczy</a>
+      <a [href]="audienceUrl" target="_blank" class="btn-small">Widok graczy</a>
     </div>
+  </div>
+
+  <div class="room-card" *ngIf="roomCode">
+    <details open>
+      <summary>
+        <span class="material-icons">wifi</span>
+        Pokój <strong class="room-code">{{ roomCode }}</strong>
+        <span class="room-hint">— link dla widzów (TV)</span>
+      </summary>
+      <app-room-invite class="room-invite" [gameId]="gameId" [roomCode]="roomCode" />
+    </details>
+    <p class="room-status" *ngIf="roomStatus === 'loading'">Pobieram grę z pokoju…</p>
+    <p class="room-status room-status--error" *ngIf="roomStatus === 'not-found'">Pokój {{ roomCode }} nie istnieje.</p>
+    <p class="room-status room-status--error" *ngIf="roomStatus === 'error'">Brak połączenia z serwerem.</p>
   </div>
 
   <div class="sound-buttons">
