@@ -1,7 +1,8 @@
 .breadcrumb {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  gap: 4px var(--spacing-sm);
   padding: var(--spacing-sm) 0;
   margin-bottom: var(--spacing-sm);
   font-size: 0.85rem;

@@ -104,3 +104,28 @@
   color: var(--color-text-muted);
   margin-bottom: var(--spacing-md);
 }
+
+@media (max-width: 600px) {
+  :host { padding: 0; }
+
+  .detail-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-md);
+  }
+
+  .title-with-back { margin-right: 0; }
+  .detail-title { font-size: 1.4rem; }
+
+  // 2×2: Edytuj / Eksportuj / Graj online / Graj
+  .actions {
+    > * {
+      flex: 1 1 40%;
+      text-align: center;
+      padding: 11px 12px;
+    }
+  }
+
+  .question-text { padding-left: 0; }
+  .answer-item { padding: 4px 0 4px 12px; gap: var(--spacing-sm); }
+}

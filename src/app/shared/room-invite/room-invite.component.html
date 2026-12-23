@@ -1,6 +1,3 @@
-<img *ngIf="qrDataUrl" [src]="qrDataUrl" class="qr" alt="QR do widoku graczy" />
-<div class="link-row" *ngIf="link">
-  <a [href]="link" target="_blank" class="link">{{ link }}</a>
-  <button class="btn-small" (click)="copy()">{{ copied ? 'Skopiowano!' : 'Kopiuj' }}</button>
-</div>
-<p class="code">Pokój: <strong>{{ roomCode }}</strong></p>
+<span class="material-icons icon" title="Pokój online">wifi</span>
+<a [href]="link" target="_blank" class="link" [title]="link">{{ link }}</a>
+<button class="btn-small" (click)="copy()">{{ copied ? 'Skopiowano!' : 'Kopiuj' }}</button>

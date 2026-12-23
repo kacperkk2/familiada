@@ -121,7 +121,7 @@ interface GameSessionState {
 ### Tryb online (sterowanie z telefonu) — Firebase Realtime Database
 
 - Włączany parametrem `?room=KOD` w `/admin/play/:id` i `/play/:id`; bez niego działa tylko tryb offline (karty jednej przeglądarki).
-- „Graj online” w `GameDetailComponent` → `RoomSyncService.createRoom()` → panel prowadzącego **na tym samym urządzeniu** (host, np. telefon) z kartą pokoju: QR + link (skracany przez is.gd) + kod do **widoku graczy** `/play/:id?room=KOD` (`shared/room-invite`, biblioteka `qrcode`). Kto wejdzie w link, jest obserwatorem.
+- „Graj online” w `GameDetailComponent` → `RoomSyncService.createRoom()` → panel prowadzącego **na tym samym urządzeniu** (host, np. telefon) z wierszem pokoju: link (skracany przez is.gd) do **widoku graczy** `/play/:id?room=KOD` + „Kopiuj” (`shared/room-invite`). Kto wejdzie w link, jest obserwatorem.
 - `RoomSyncService` (`core/services/room-sync.service.ts`): `createRoom`, `join`/`leave`, `loadGame`, `publishState`, `stateChanges$`. SDK ładowane dynamicznie (`import('firebase/database')`), tryb offline go nie pobiera.
 - `SessionEffects` publikuje do obu kanałów (offline + pokój) i łączy (`merge`) oba źródła w `sessionStateReceived`.
 - Struktura bazy: `rooms/{kod}/game`, `rooms/{kod}/session`, `rooms/{kod}/createdAt`. Firebase nie zapisuje pustych tablic ani `undefined` — normalizacja w serwisie.

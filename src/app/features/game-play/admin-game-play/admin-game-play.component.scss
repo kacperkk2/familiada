@@ -127,7 +127,7 @@
   border-radius: 6px;
   background: var(--color-surface-alt);
   transition: background 0.15s ease;
-  &:hover { background: var(--color-surface-hover); }
+  @media (hover: hover) { &:hover { background: var(--color-surface-hover); } }
   &.revealed { background: rgba(255, 214, 0, 0.12); }
 }
 
@@ -150,7 +150,7 @@
   background: var(--color-surface-alt);
   border-left: none !important;
   transition: background 0.15s ease;
-  &:hover { background: var(--color-surface-hover); }
+  @media (hover: hover) { &:hover { background: var(--color-surface-hover); } }
   &.revealed {
     background: rgba(255, 214, 0, 0.12);
     .answer-position, .answer-text, .answer-points { color: var(--color-accent); }
@@ -287,30 +287,6 @@
 .room-card {
   margin-bottom: var(--spacing-md);
   font-size: 1rem;
-
-  summary {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-    cursor: pointer;
-    color: var(--color-text);
-    .material-icons { font-size: 1.1rem; color: var(--color-accent); }
-  }
-}
-
-.room-code {
-  color: var(--color-accent);
-  letter-spacing: 2px;
-}
-
-.room-hint {
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
-}
-
-.room-invite {
-  align-items: flex-start;
-  margin-top: var(--spacing-sm);
 }
 
 .room-status {
@@ -319,4 +295,93 @@
   font-size: 0.85rem;
 
   &--error { color: var(--color-danger); }
+}
+
+.label-short { display: none; }
+
+// ============================================================
+// Mobile — prowadzenie gry z telefonu
+// ============================================================
+@media (max-width: 600px) {
+  .page-panel { padding-top: var(--spacing-sm); }
+
+  app-breadcrumb { display: none; }
+
+  .admin-header { margin-bottom: var(--spacing-sm); gap: var(--spacing-sm); }
+  .title-with-back { margin-right: 0; }
+  .admin-title {
+    font-size: 1.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-actions .btn-small { white-space: nowrap; padding: 8px 12px; }
+
+
+  // Dźwięki: 3 równe przyciski w jednym rzędzie, zoom zbędny (jest pinch)
+  .sound-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: var(--spacing-sm);
+  }
+  .sound-buttons-right { display: none; }
+  .btn-sound {
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 6px;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .label-long { display: none; }
+  .label-short { display: inline; }
+
+  .section-divider { margin-bottom: var(--spacing-sm); }
+
+  .round-buttons { gap: 6px; margin-bottom: var(--spacing-sm); }
+  .btn-round { padding: 9px 12px; }
+
+  // Pytanie i odpowiedzi — pełna szerokość, wygodne do tapnięcia
+  .question-row { padding: 12px; }
+  .answer-row {
+    padding: 8px 12px;
+    min-height: 46px;
+    margin-bottom: 6px;
+  }
+  .answer-points { min-width: 2rem; }
+
+  .teams-panel { margin-top: var(--spacing-md); }
+
+  // Kary
+  .penalties-layout { gap: var(--spacing-md); }
+  .penalty-control {
+    > button { min-height: 40px; }
+    .x-marks-row button { min-width: 40px; min-height: 40px; }
+  }
+  .x-marks-row { gap: var(--spacing-sm); align-items: center; }
+  .x-mark { font-size: 1.7em; }
+
+  // Drużyny / wyniki / pula
+  .teams-layout {
+    --team-row-h: 44px;
+    column-gap: 6px;
+    row-gap: var(--spacing-sm);
+  }
+  .team-name-input,
+  .team-score-input {
+    min-width: 0;
+    padding: 8px 4px;
+    font-size: 16px; // iOS nie przybliża przy fokusie
+  }
+  .team-score-input { font-size: 1.2rem; min-height: var(--team-row-h); }
+  .pool-box { min-width: 76px; padding: 4px 6px; }
+  .btn-award { padding: 4px 10px; min-width: 40px; font-size: 1.1em; }
+  .btn-swap { padding: 6px; }
+}
+
+// Nazwy drużyn rozciągnięte na kolumnę strzałek — inaczej ucinają się na wąskim ekranie
+@media (max-width: 600px) {
+  .teams-layout .grid-spacer { display: none; }
+  .team-name-input--left { grid-column: 1 / span 2; }
+  .team-name-input--right { grid-column: 4 / span 2; }
 }

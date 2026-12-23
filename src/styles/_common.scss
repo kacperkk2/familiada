@@ -8,6 +8,10 @@
   padding: var(--spacing-lg);
   font-family: var(--font-family);
   color: var(--color-text);
+
+  @media (max-width: 600px) {
+    padding: var(--spacing-md) 12px;
+  }
 }
 
 .section-card {

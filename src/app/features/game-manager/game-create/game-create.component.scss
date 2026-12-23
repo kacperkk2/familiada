@@ -275,3 +275,55 @@
     border-color: var(--color-accent);
   }
 }
+
+@media (max-width: 600px) {
+  :host { padding: 0; }
+
+  .form-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-sm);
+  }
+
+  .title-input {
+    margin-right: 0;
+    font-size: 1.3rem;
+    min-width: 0;
+  }
+
+  .header-actions > * {
+    flex: 1;
+    text-align: center;
+    padding: 11px 12px;
+  }
+
+  // ≥16px — iOS nie przybliża strony przy fokusie pola
+  .question-input,
+  .answer-input,
+  .points-input { font-size: 16px; }
+
+  .question-input { padding: 9px 12px; }
+
+  .answer-item {
+    padding: 3px 0;
+    gap: 6px;
+  }
+
+  .answer-input { min-width: 0; padding: 8px 10px; }
+  .points-input { width: 3.25rem; padding: 8px 6px; flex-shrink: 0; }
+
+  .btn-move-round {
+    min-width: 34px;
+    min-height: 34px;
+    font-size: 0.75rem;
+  }
+
+  .btn-remove-round { min-height: 34px; }
+  .btn-remove-answer { min-width: 34px; }
+
+  .btn-add-answer,
+  .btn-add-round {
+    margin-left: 0;
+    padding: 10px 14px;
+  }
+}
