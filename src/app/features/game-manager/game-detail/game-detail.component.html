@@ -35,6 +35,39 @@
       </div>
     </div>
 
+    <form *ngIf="loginGame" class="section-card login-card" (ngSubmit)="onLogin()">
+      <p class="login-title">Gra online wymaga zalogowania</p>
+      <input
+        class="login-input"
+        type="email"
+        name="email"
+        autocomplete="username"
+        placeholder="E-mail"
+        [(ngModel)]="loginEmail"
+        required
+      />
+      <input
+        class="login-input"
+        type="password"
+        name="password"
+        autocomplete="current-password"
+        placeholder="Hasło"
+        [(ngModel)]="loginPassword"
+        required
+      />
+      <p *ngIf="loginError" class="login-error">{{ loginError }}</p>
+      <div class="login-actions">
+        <button type="button" class="btn-small" (click)="closeLogin()">Anuluj</button>
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="loginState === 'signing-in' || !loginEmail.trim() || !loginPassword"
+        >
+          {{ loginState === 'signing-in' ? 'Loguję…' : 'Zaloguj i graj online' }}
+        </button>
+      </div>
+    </form>
+
     <div *ngFor="let round of game.rounds; let i = index" class="round-section">
       <p class="round-label">Runda {{ i + 1 }}</p>
       <p class="question-text">{{ round.question }}</p>

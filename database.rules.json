@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": true,
+        ".write": "auth != null && (!data.exists() || data.child('owner').val() === auth.uid)",
+        ".validate": "$code.matches(/^[A-HJKMNP-Z2-9]{4}$/) && newData.child('owner').val() === auth.uid"
+      }
+    }
+  }
+}

@@ -124,7 +124,9 @@ interface GameSessionState {
 - „Graj online” w `GameDetailComponent` → `RoomSyncService.createRoom()` → panel prowadzącego **na tym samym urządzeniu** (host, np. telefon) z wierszem pokoju: link (skracany przez is.gd) do **widoku graczy** `/play/:id?room=KOD` + „Kopiuj” (`shared/room-invite`). Kto wejdzie w link, jest obserwatorem.
 - `RoomSyncService` (`core/services/room-sync.service.ts`): `createRoom`, `join`/`leave`, `loadGame`, `publishState`, `stateChanges$`. SDK ładowane dynamicznie (`import('firebase/database')`), tryb offline go nie pobiera.
 - `SessionEffects` publikuje do obu kanałów (offline + pokój) i łączy (`merge`) oba źródła w `sessionStateReceived`.
-- Struktura bazy: `rooms/{kod}/game`, `rooms/{kod}/session`, `rooms/{kod}/createdAt`. Firebase nie zapisuje pustych tablic ani `undefined` — normalizacja w serwisie.
+- **Logowanie prowadzącego**: „Graj online” wymaga Firebase Auth (e-mail + hasło). Konta zakłada właściciel w konsoli Firebase, rejestracja jest wyłączona. `RoomSyncService`: `isSignedIn`, `signIn`, `signOut`; logowanie pamiętane na urządzeniu. Formularz w `GameDetailComponent`. Widzowie czytają bez logowania (moduł `firebase/auth` u nich się nie ładuje).
+- Reguły bazy: `database.rules.json` (wklejane w konsolę albo `firebase deploy --only database`): odczyt pokoju otwarty, zapis tylko zalogowany `owner` pokoju.
+- Struktura bazy: `rooms/{kod}/game`, `rooms/{kod}/session`, `rooms/{kod}/owner` (uid prowadzącego), `rooms/{kod}/createdAt`. Firebase nie zapisuje pustych tablic ani `undefined` — normalizacja w serwisie.
 - Urządzenie bez gry w localStorage (telefon, TV) pobiera ją z pokoju i zapisuje akcją `gameReceivedFromSync`.
 - Konfiguracja: `core/firebase.config.ts` (klucze publiczne; dostęp chronią reguły bazy).
 

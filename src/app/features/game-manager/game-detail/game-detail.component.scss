@@ -57,6 +57,50 @@
   margin-bottom: 1.5rem;
 }
 
+.login-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  max-width: 360px;
+  margin: 0 0 1.5rem auto;
+}
+
+.login-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.login-input {
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  outline: none;
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-family: var(--font-family);
+  padding: 8px 12px;
+  transition: border-color 0.15s ease;
+
+  &:focus { border-color: var(--color-accent); }
+  &::placeholder { color: var(--color-text-muted); }
+}
+
+.login-error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #ff8a80;
+}
+
+.login-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  margin-top: 4px;
+}
+
 .round-label {
   font-size: 0.78rem;
   color: var(--color-accent);
@@ -125,6 +169,9 @@
       padding: 11px 12px;
     }
   }
+
+  .login-card { max-width: none; margin-left: 0; }
+  .login-input { font-size: 16px; } // iOS nie przybliża przy focusie
 
   .question-text { padding-left: 0; }
   .answer-item { padding: 4px 0 4px 12px; gap: var(--spacing-sm); }
