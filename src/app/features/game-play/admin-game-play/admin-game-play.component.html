@@ -34,6 +34,11 @@
     <button class="btn-sound" (click)="toggleSound()" [title]="soundEnabled ? 'Wycisz dźwięki' : 'Włącz dźwięki'">
       <span class="material-icons">{{ soundEnabled ? 'volume_up' : 'volume_off' }}</span> Dźwięk
     </button>
+    <button class="btn-sound" (click)="toggleSoundOutput()"
+            [title]="soundOutput === 'audience' ? 'Dźwięk gra na ekranie graczy — kliknij, aby grać na tym urządzeniu' : 'Dźwięk gra na tym urządzeniu — kliknij, aby grać na ekranie graczy'">
+      <span class="material-icons">{{ soundOutput === 'audience' ? 'tv' : 'smartphone' }}</span>
+      {{ soundOutput === 'audience' ? 'Na ekranie graczy' : 'Na tym urządzeniu' }}
+    </button>
     <div class="sound-buttons-right">
       <button class="btn-small" (click)="decreaseZoom()"><span class="material-icons">zoom_out</span></button>
       <span class="zoom-label">{{ (zoom * 100).toFixed(0) }}%</span>

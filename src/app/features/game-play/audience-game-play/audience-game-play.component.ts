@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { QuestionBoardComponent } from './question-board/question-board.component';
@@ -50,13 +50,24 @@ export class AudienceGamePlayComponent implements OnInit, OnDestroy {
   teamScores$!: Observable<[number, number]>;
   roundPool$!: Observable<number>;
 
-  zoom = 1;
+  zoom = 1.5;
   private roomCode: string | null = null;
   private destroyRef = inject(DestroyRef);
   private lastSoundSeq = 0;
 
   increaseZoom(): void { this.zoom = Math.min(+(this.zoom + 0.1).toFixed(1), 3); }
   decreaseZoom(): void { this.zoom = Math.max(+(this.zoom - 0.1).toFixed(1), 0.1); }
+
+  /**
+   * Przeglądarka wymaga interakcji na stronie, żeby grać dźwięk — odblokowuje go
+   * dowolny klawisz (np. OK/strzałka na pilocie TV), kliknięcie lub dotyk.
+   */
+  @HostListener('document:keydown')
+  @HostListener('document:pointerdown')
+  @HostListener('document:touchend')
+  onUserInteraction(): void {
+    if (!this.sound.unlocked) this.sound.unlock();
+  }
 
   constructor(
     private route: ActivatedRoute,
@@ -80,6 +91,9 @@ export class AudienceGamePlayComponent implements OnInit, OnDestroy {
     this.currentRound$ = combineLatest([this.game$, this.currentRoundIndex$]).pipe(
       map(([game, index]) => game?.rounds[index] ?? null)
     );
+
+    // część przeglądarek (np. na TV) pozwala grać bez interakcji — próbujemy od razu
+    this.sound.unlock();
 
     this.store.select(selectSoundCue)
       .pipe(takeUntilDestroyed(this.destroyRef))

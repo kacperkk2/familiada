@@ -9,8 +9,8 @@ const SOUNDS: Record<SoundName, { path: string; gain: number }> = {
 };
 
 /**
- * Odtwarzanie dźwięków w widoku graczy. Przeglądarka uruchamia AudioContext
- * dopiero po kliknięciu na stronie — stąd `unlock()` wywoływane z przycisku.
+ * Odtwarzanie dźwięków (widok graczy albo panel prowadzącego). Przeglądarka uruchamia AudioContext
+ * dopiero po interakcji na stronie (klawisz, kliknięcie) — stąd `unlock()`.
  */
 @Injectable({ providedIn: 'root' })
 export class SoundService {
@@ -21,10 +21,18 @@ export class SoundService {
     return this.ctx?.state === 'running';
   }
 
+  /** Bez interakcji na stronie przeglądarka może odmówić — wtedy kontekst zostaje wstrzymany. */
   async unlock(): Promise<void> {
-    await this.context().resume();
+    await this.context().resume().catch(() => undefined);
   }
 
+  /** Odtwarzanie z kliknięcia (panel prowadzącego) — kliknięcie odblokowuje dźwięk. */
+  async playNow(sound: SoundName): Promise<void> {
+    await this.unlock();
+    await this.play(sound);
+  }
+
+  /** Gra tylko, jeśli dźwięk jest już odblokowany (widok graczy). */
   async play(sound: SoundName): Promise<void> {
     const ctx = this.context();
     if (ctx.state !== 'running') return; // bez kliknięcia przeglądarka i tak nie zagra

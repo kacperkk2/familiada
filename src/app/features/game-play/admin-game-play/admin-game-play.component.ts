@@ -26,6 +26,10 @@ import { RoomSyncService } from '../../../core/services/room-sync.service';
 import { RoomInviteComponent } from '../../../shared/room-invite/room-invite.component';
 import { Game, Round } from '../../../core/models/game.model';
 import { SoundName } from '../../../core/store/session/session.state';
+import { SoundService } from '../../../core/services/sound.service';
+
+type SoundOutput = 'audience' | 'host';
+const SOUND_OUTPUT_KEY = 'familiada_sound_output';
 
 @Component({
   selector: 'app-admin-game-play',
@@ -54,6 +58,8 @@ export class AdminGamePlayComponent implements OnInit, OnDestroy {
   swapped = false;
   zoom = 1;
   soundEnabled = true;
+  /** Gdzie grają dźwięki; wybór zapamiętany na tym urządzeniu. */
+  soundOutput: SoundOutput = localStorage.getItem(SOUND_OUTPUT_KEY) === 'host' ? 'host' : 'audience';
 
   increaseZoom(): void { this.zoom = Math.min(+(this.zoom + 0.1).toFixed(1), 3); }
   decreaseZoom(): void { this.zoom = Math.max(+(this.zoom - 0.1).toFixed(1), 0.1); }
@@ -62,9 +68,21 @@ export class AdminGamePlayComponent implements OnInit, OnDestroy {
     this.soundEnabled = !this.soundEnabled;
   }
 
-  /** Dźwięk gra widok graczy (TV) — tu wysyłamy tylko sygnał w stanie sesji. */
+  toggleSoundOutput(): void {
+    this.soundOutput = this.soundOutput === 'audience' ? 'host' : 'audience';
+    try {
+      localStorage.setItem(SOUND_OUTPUT_KEY, this.soundOutput);
+    } catch {
+      // localStorage unavailable
+    }
+  }
+
+  /** Domyślnie dźwięk gra widok graczy (sygnał w stanie sesji); opcjonalnie to urządzenie. */
   private playSound(sound: SoundName): void {
-    if (this.soundEnabled) {
+    if (!this.soundEnabled) return;
+    if (this.soundOutput === 'host') {
+      this.sound.playNow(sound);
+    } else {
       this.store.dispatch(playSound(sound));
     }
   }
@@ -80,7 +98,8 @@ export class AdminGamePlayComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute,
     private store: Store,
-    private roomSync: RoomSyncService
+    private roomSync: RoomSyncService,
+    private sound: SoundService
   ) {}
 
   ngOnInit(): void {

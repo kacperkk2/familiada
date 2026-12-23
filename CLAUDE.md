@@ -164,13 +164,13 @@ interface GameSessionState {
 ## AdminGamePlayComponent — specyfika
 
 - `swapped: boolean` — wizualna zamiana drużyn (zmienia `displayedIndices`)
-- Dispatche: wszystkie akcje sesji; dźwięki tylko jako `playSound` (sam nic nie odtwarza), przełącznik „Dźwięk” wycisza wysyłanie
+- Dispatche: wszystkie akcje sesji. Dźwięki: domyślnie `playSound` (gra widok graczy); przełącznik „Na ekranie graczy / Na tym urządzeniu” (`soundOutput`, localStorage `familiada_sound_output`) pozwala grać lokalnie przez `SoundService.playNow`. „Dźwięk” wycisza całkiem
 - Selektory: `game$`, `currentRound$`, `revealedQuestion$`, `revealedAnswers$`, `teamNames$`, `penaltyPoints$`, `teamScores$`, `roundPool$`
 
 ## AudienceGamePlayComponent — specyfika
 
 - Tylko odczyt (zero dispatchów)
-- Odtwarza dźwięki z `soundCue` przez `SoundService` (Web Audio); pomija sygnały starsze niż 10 s. Przycisk „Włącz dźwięk” odblokowuje AudioContext (wymóg przeglądarki)
+- Odtwarza dźwięki z `soundCue` przez `SoundService` (Web Audio); pomija sygnały starsze niż 10 s. Przy wejściu próbuje odblokować AudioContext; jeśli przeglądarka odmówi, odblokowuje go dowolny klawisz/klik/dotyk (np. OK na pilocie TV). Gdy dźwięk jest zablokowany, w rogu widać przycisk „Włącz dźwięk”
 - Pytanie ukryte do `revealedQuestion === true`
 - Nieodsłonięte odpowiedzi wyświetlane jako `▬▬▬▬▬▬`
 - `getPenaltyArray(count)` — helper do renderowania znaków X
