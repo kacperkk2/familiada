@@ -93,6 +93,7 @@ export class AudienceGamePlayComponent implements OnInit, OnDestroy {
     );
 
     // część przeglądarek (np. na TV) pozwala grać bez interakcji — próbujemy od razu
+    this.sound.enableKeepAwake();
     this.sound.unlock();
 
     this.store.select(selectSoundCue)
@@ -123,6 +124,7 @@ export class AudienceGamePlayComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.sound.disableKeepAwake();
     if (this.roomCode) this.roomSync.leave();
   }
 

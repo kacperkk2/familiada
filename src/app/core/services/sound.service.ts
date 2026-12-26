@@ -16,6 +16,8 @@ const SOUNDS: Record<SoundName, { path: string; gain: number }> = {
 export class SoundService {
   private ctx?: AudioContext;
   private buffers = new Map<SoundName, Promise<AudioBuffer>>();
+  private keepAwake = false;
+  private keepAwakeNode?: OscillatorNode;
 
   get unlocked(): boolean {
     return this.ctx?.state === 'running';
@@ -23,7 +25,25 @@ export class SoundService {
 
   /** Bez interakcji na stronie przeglądarka może odmówić — wtedy kontekst zostaje wstrzymany. */
   async unlock(): Promise<void> {
-    await this.context().resume().catch(() => undefined);
+    const ctx = this.context();
+    await ctx.resume().catch(() => undefined);
+    if (this.keepAwake && ctx.state === 'running') this.startKeepAwake(ctx);
+  }
+
+  /**
+   * Widok graczy na innym urządzeniu: po chwili ciszy przeglądarka (Chromium) i TV/soundbar
+   * usypiają wyjście audio, a jego budzenie ucina początek dźwięku. Ciągły, niesłyszalny sygnał
+   * (niezerowy — wykrywanie ciszy reaguje na same zera) trzyma wyjście aktywne.
+   */
+  enableKeepAwake(): void {
+    this.keepAwake = true;
+    if (this.ctx?.state === 'running') this.startKeepAwake(this.ctx);
+  }
+
+  disableKeepAwake(): void {
+    this.keepAwake = false;
+    this.keepAwakeNode?.stop();
+    this.keepAwakeNode = undefined;
   }
 
   /** Odtwarzanie z kliknięcia (panel prowadzącego) — kliknięcie odblokowuje dźwięk. */
@@ -43,6 +63,17 @@ export class SoundService {
     gainNode.gain.value = gain;
     source.connect(gainNode).connect(ctx.destination);
     source.start();
+  }
+
+  private startKeepAwake(ctx: AudioContext): void {
+    if (this.keepAwakeNode) return;
+    const osc = ctx.createOscillator();
+    osc.frequency.value = 40; // niska częstotliwość przy ~-66 dB — poniżej progu słyszenia
+    const gainNode = ctx.createGain();
+    gainNode.gain.value = 0.0005;
+    osc.connect(gainNode).connect(ctx.destination);
+    osc.start();
+    this.keepAwakeNode = osc;
   }
 
   private context(): AudioContext {

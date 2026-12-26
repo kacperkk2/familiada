@@ -172,7 +172,7 @@ interface GameSessionState {
 ## AudienceGamePlayComponent — specyfika
 
 - Tylko odczyt (zero dispatchów)
-- Odtwarza dźwięki z `soundCue` przez `SoundService` (Web Audio); pomija sygnały starsze niż 10 s. Przy wejściu próbuje odblokować AudioContext; jeśli przeglądarka odmówi, odblokowuje go dowolny klawisz/klik/dotyk (np. OK na pilocie TV). Gdy dźwięk jest zablokowany, w rogu widać przycisk „Włącz dźwięk”
+- Odtwarza dźwięki z `soundCue` przez `SoundService` (Web Audio); pomija sygnały starsze niż 10 s. Przy wejściu próbuje odblokować AudioContext; jeśli przeglądarka odmówi, odblokowuje go dowolny klawisz/klik/dotyk (np. OK na pilocie TV). Gdy dźwięk jest zablokowany, w rogu widać przycisk „Włącz dźwięk”. Po odblokowaniu gra ciągły niesłyszalny sygnał (`SoundService.enableKeepAwake`), żeby przeglądarka/TV nie usypiały wyjścia audio i nie ucinały początku dźwięków
 - Pytanie ukryte do `revealedQuestion === true`
 - Nieodsłonięte odpowiedzi wyświetlane jako `▬▬▬▬▬▬`
 - `getPenaltyArray(count)` — helper do renderowania znaków X
